@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">{{ recruiter.company_name or 'Your Company' }}</h2>
+      <p class="text-muted mb-0">Welcome back, {{ recruiter.full_name or session.username }}</p>
+    </div>
+    <a href="{{ url_for('recruiter.create_job') }}" class="btn btn-primary fw-semibold">
+      <i class="bi bi-plus-circle me-2"></i>Post a Job
+    </a>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><i class="bi bi-briefcase-fill"></i></div>
+        <div class="stat-value">{{ stats.total_jobs }}</div>
+        <div class="stat-desc">Total Jobs</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-pending">
+        <div class="stat-icon"><i class="bi bi-broadcast"></i></div>
+        <div class="stat-value">{{ stats.active_jobs }}</div>
+        <div class="stat-desc">Active Jobs</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-info">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-value">{{ stats.total_applicants }}</div>
+        <div class="stat-desc">Total Applicants</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-success">
+        <div class="stat-icon"><i class="bi bi-star-fill"></i></div>
+        <div class="stat-value">{{ stats.shortlisted }}</div>
+        <div class="stat-desc">Shortlisted</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Recent Jobs -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center pt-3 pb-0 px-4">
+          <h6 class="fw-bold mb-0">Your Job Postings</h6>
+          <a href="{{ url_for('recruiter.my_jobs') }}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="card-body px-4">
+          {% if jobs %}
+          {% for job in jobs %}
+          <div class="job-row d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+            <div>
+              <div class="fw-semibold small">{{ job.title }}</div>
+              <div class="text-muted x-small">{{ job.location }} · {{ job.job_type }}</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-{{ 'success' if job.is_active else 'secondary' }}">{{ 'Active' if job.is_active else 'Closed' }}</span>
+              <a href="{{ url_for('recruiter.view_applicants', job_id=job.id) }}" class="btn btn-xs btn-outline-primary">
+                {{ job.application_count() }} <i class="bi bi-people ms-1"></i>
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-briefcase fs-2 d-block mb-2 opacity-25"></i>
+            <p class="mb-2">No jobs posted yet.</p>
+            <a href="{{ url_for('recruiter.create_job') }}" class="btn btn-sm btn-primary">Post Your First Job</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-3 pb-0 px-4">
+          <h6 class="fw-bold mb-0">Recent Applicants</h6>
+        </div>
+        <div class="card-body px-4">
+          {% if recent_applications %}
+          {% for app in recent_applications %}
+          <div class="d-flex align-items-center justify-content-between py-2 {% if not loop.last %}border-bottom{% endif %}">
+            <div>
+              <div class="fw-semibold small">{{ app.candidate.full_name }}</div>
+              <div class="text-muted x-small">{{ app.job.title }}</div>
+            </div>
+            <span class="badge bg-{{ status_badge(app.status) }}">{{ app.status | title }}</span>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-people fs-2 d-block mb-2 opacity-25"></i>
+            <p class="mb-0 small">No applicants yet.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

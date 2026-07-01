@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('candidate.dashboard') }}" class="btn btn-sm btn-outline-secondary me-3">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Edit Profile</h2>
+  </div>
+
+  <form method="POST" action="{{ url_for('candidate.profile') }}">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom pt-3 pb-2 px-4">
+        <h6 class="fw-bold mb-0"><i class="bi bi-person me-2 text-primary"></i>Personal Information</h6>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Full Name *</label>
+            <input type="text" name="full_name" class="form-control" value="{{ candidate.full_name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ user.email }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Phone</label>
+            <input type="tel" name="phone" class="form-control" value="{{ candidate.phone }}" placeholder="+91-9999999999">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Location</label>
+            <input type="text" name="location" class="form-control" value="{{ candidate.location }}" placeholder="City, Country">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Bio</label>
+            <textarea name="bio" class="form-control" rows="3" placeholder="Tell recruiters about yourself…">{{ candidate.bio }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom pt-3 pb-2 px-4">
+        <h6 class="fw-bold mb-0"><i class="bi bi-mortarboard me-2 text-primary"></i>Education & Experience</h6>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">Education</label>
+            <input type="text" name="education" class="form-control" value="{{ candidate.education }}" placeholder="B.Tech CSE, JNTU 2024">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Years of Experience</label>
+            <input type="number" name="experience_years" class="form-control" value="{{ candidate.experience_years }}" min="0" max="50">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom pt-3 pb-2 px-4">
+        <h6 class="fw-bold mb-0"><i class="bi bi-code-slash me-2 text-primary"></i>Skills</h6>
+      </div>
+      <div class="card-body p-4">
+        <label class="form-label fw-semibold">Skills (comma-separated)</label>
+        <input type="text" name="skills" class="form-control" value="{{ candidate.skills }}"
+               placeholder="Python, Flask, React, SQL, Git…">
+        <div class="form-text">
+          Separate each skill with a comma. These are matched against job requirements.
+        </div>
+        <div id="skillPreview" class="mt-2"></div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom pt-3 pb-2 px-4">
+        <h6 class="fw-bold mb-0"><i class="bi bi-link-45deg me-2 text-primary"></i>Links</h6>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">LinkedIn</label>
+            <input type="url" name="linkedin" class="form-control" value="{{ candidate.linkedin }}" placeholder="https://linkedin.com/in/…">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">GitHub</label>
+            <input type="url" name="github" class="form-control" value="{{ candidate.github }}" placeholder="https://github.com/…">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-3">
+      <button type="submit" class="btn btn-primary fw-semibold px-4">
+        <i class="bi bi-check-lg me-2"></i>Save Changes
+      </button>
+      <a href="{{ url_for('candidate.dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const skillInput = document.querySelector('[name="skills"]');
+  const preview = document.getElementById('skillPreview');
+  function renderSkills() {
+    const skills = skillInput.value.split(',').map(s => s.trim()).filter(Boolean);
+    preview.innerHTML = skills.map(s =>
+      `<span class="skill-tag">${s}</span>`
+    ).join('');
+  }
+  skillInput.addEventListener('input', renderSkills);
+  renderSkills();
+</script>
+{% endblock %}

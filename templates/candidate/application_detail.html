@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Application Details{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('candidate.my_applications') }}" class="btn btn-sm btn-outline-secondary me-3">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0">Application Details</h2>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h4 class="fw-bold mb-1">{{ application.job.title }}</h4>
+          <p class="text-muted mb-0">
+            <i class="bi bi-building me-1"></i>{{ application.job.company }} ·
+            <i class="bi bi-geo-alt me-1"></i>{{ application.job.location }}
+          </p>
+        </div>
+        <span class="badge bg-{{ status_badge(application.status) }} fs-6">{{ application.status | title }}</span>
+      </div>
+
+      <div class="row g-3 text-muted small mb-3">
+        <div class="col-auto"><i class="bi bi-calendar-check me-1"></i>Applied {{ application.applied_at.strftime('%d %b %Y') }}</div>
+        <div class="col-auto"><i class="bi bi-arrow-repeat me-1"></i>Updated {{ application.updated_at.strftime('%d %b %Y') }}</div>
+      </div>
+
+      <a href="{{ url_for('main.job_detail', job_id=application.job.id) }}" class="btn btn-sm btn-outline-primary">
+        View Job Posting
+      </a>
+    </div>
+  </div>
+
+  <!-- Match score breakdown -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Match Score</h6>
+        <span class="badge bg-{{ colour }} fs-6">{{ application.match_score|int }}% – {{ label }}</span>
+      </div>
+      <div class="progress mb-3" style="height: 10px;">
+        <div class="progress-bar bg-{{ colour }}" style="width: {{ application.match_score }}%"></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <p class="small fw-semibold text-success mb-1"><i class="bi bi-check-circle-fill me-1"></i>Matching Skills</p>
+          {% if application.matching_skills %}
+            {% for s in application.matching_skills.split(',') %}
+              {% if s.strip() %}<span class="skill-tag skill-success">{{ s.strip() }}</span>{% endif %}
+            {% endfor %}
+          {% else %}
+            <span class="text-muted small">None detected</span>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <p class="small fw-semibold text-danger mb-1"><i class="bi bi-x-circle-fill me-1"></i>Missing Skills</p>
+          {% if application.missing_skills %}
+            {% for s in application.missing_skills.split(',') %}
+              {% if s.strip() %}<span class="skill-tag skill-danger">{{ s.strip() }}</span>{% endif %}
+            {% endfor %}
+          {% else %}
+            <span class="text-muted small">None – perfect match!</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if application.cover_letter %}
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-2">Your Cover Letter</h6>
+      <p class="text-muted mb-0">{{ application.cover_letter }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if application.recruiter_notes %}
+  <div class="alert alert-info">
+    <i class="bi bi-chat-left-text me-2"></i>
+    <strong>Recruiter Notes:</strong> {{ application.recruiter_notes }}
+  </div>
+  {% endif %}
+
+  {% if application.resume %}
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4 d-flex align-items-center gap-3">
+      <i class="bi bi-file-earmark-pdf-fill text-danger fs-3"></i>
+      <div>
+        <div class="fw-semibold small">{{ application.resume.original_name }}</div>
+        <div class="text-muted x-small">Resume submitted with this application</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Candidate Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Hello, {{ candidate.full_name or session.username }} 👋</h2>
+      <p class="text-muted mb-0">Track your job search progress</p>
+    </div>
+    <a href="{{ url_for('main.jobs') }}" class="btn btn-primary fw-semibold">
+      <i class="bi bi-search me-2"></i>Browse Jobs
+    </a>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><i class="bi bi-send-fill"></i></div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-desc">Total Applied</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-pending">
+        <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-value">{{ stats.pending }}</div>
+        <div class="stat-desc">Pending</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-success">
+        <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="stat-value">{{ stats.shortlisted }}</div>
+        <div class="stat-desc">Shortlisted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-danger">
+        <div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div>
+        <div class="stat-value">{{ stats.rejected }}</div>
+        <div class="stat-desc">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: Recent Applications -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center pt-3 pb-0 px-4">
+          <h6 class="fw-bold mb-0">Recent Applications</h6>
+          <a href="{{ url_for('candidate.my_applications') }}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="card-body px-4">
+          {% if recent_apps %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Job</th>
+                  <th>Company</th>
+                  <th>Match</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for app in recent_apps %}
+                <tr>
+                  <td class="fw-semibold small">{{ app.job.title }}</td>
+                  <td class="text-muted small">{{ app.job.company }}</td>
+                  <td>
+                    <span class="fw-bold {% if app.match_score >= 70 %}text-success{% elif app.match_score >= 40 %}text-warning{% else %}text-danger{% endif %}">
+                      {{ app.match_score|int }}%
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge bg-{{ status_badge(app.status) }}">{{ app.status | title }}</span>
+                  </td>
+                  <td>
+                    <a href="{{ url_for('candidate.application_detail', app_id=app.id) }}" class="btn btn-xs btn-outline-secondary">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-send fs-2 d-block mb-2 opacity-25"></i>
+            <p class="mb-2">No applications yet.</p>
+            <a href="{{ url_for('main.jobs') }}" class="btn btn-sm btn-primary">Browse Jobs</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Application Progress Chart -->
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Application Status Breakdown</h6>
+          <canvas id="statusChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Profile Completion + Resume -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Profile Strength</h6>
+          {% set score = 0 %}
+          {% if candidate.full_name %}{% set score = score + 20 %}{% endif %}
+          {% if candidate.phone %}{% set score = score + 15 %}{% endif %}
+          {% if candidate.skills %}{% set score = score + 25 %}{% endif %}
+          {% if candidate.bio %}{% set score = score + 15 %}{% endif %}
+          {% if candidate.education %}{% set score = score + 15 %}{% endif %}
+          {% if primary_resume %}{% set score = score + 10 %}{% endif %}
+
+          <div class="d-flex justify-content-between mb-1">
+            <small class="text-muted">Completion</small>
+            <small class="fw-bold">{{ score }}%</small>
+          </div>
+          <div class="progress mb-3" style="height: 8px;">
+            <div class="progress-bar bg-primary" style="width: {{ score }}%"></div>
+          </div>
+
+          <ul class="checklist-small">
+            <li class="{% if candidate.full_name %}done{% endif %}">Full name</li>
+            <li class="{% if candidate.phone %}done{% endif %}">Phone number</li>
+            <li class="{% if candidate.skills %}done{% endif %}">Skills</li>
+            <li class="{% if candidate.bio %}done{% endif %}">Bio</li>
+            <li class="{% if primary_resume %}done{% endif %}">Resume uploaded</li>
+          </ul>
+
+          <a href="{{ url_for('candidate.profile') }}" class="btn btn-outline-primary w-100 btn-sm mt-2">Edit Profile</a>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Primary Resume</h6>
+          {% if primary_resume %}
+          <div class="resume-mini-card mb-3">
+            <i class="bi bi-file-earmark-pdf-fill text-danger fs-4"></i>
+            <div class="ms-3 overflow-hidden">
+              <div class="small fw-semibold text-truncate">{{ primary_resume.original_name }}</div>
+              <div class="text-muted x-small">{{ primary_resume.uploaded_at.strftime('%d %b %Y') }}</div>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-muted small mb-3">No resume uploaded yet.</div>
+          {% endif %}
+          <a href="{{ url_for('candidate.upload_resume') }}" class="btn btn-outline-primary w-100 btn-sm">
+            <i class="bi bi-upload me-1"></i>{{ 'Manage Resumes' if primary_resume else 'Upload Resume' }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const statusData = {
+    labels: ['Pending', 'Reviewed', 'Shortlisted', 'Rejected'],
+    datasets: [{
+      data: [{{ stats.pending }}, {{ stats.reviewed }}, {{ stats.shortlisted }}, {{ stats.rejected }}],
+      backgroundColor: ['#6c757d', '#0dcaf0', '#198754', '#dc3545'],
+      borderWidth: 0,
+      hoverOffset: 4,
+    }]
+  };
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: statusData,
+    options: {
+      plugins: { legend: { position: 'right' } },
+      cutout: '65%',
+    }
+  });
+</script>
+{% endblock %}

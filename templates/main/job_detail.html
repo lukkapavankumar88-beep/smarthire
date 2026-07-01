@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Left: Job Detail -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h2 class="fw-bold mb-1">{{ job.title }}</h2>
+              <p class="text-muted mb-0 fs-5">
+                <i class="bi bi-building me-2"></i>{{ job.company }}
+              </p>
+            </div>
+            <span class="badge job-type-badge fs-6">{{ job.job_type }}</span>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-auto">
+              <span class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+            </div>
+            <div class="col-auto">
+              <span class="text-muted small"><i class="bi bi-briefcase me-1"></i>{{ job.experience_required }}</span>
+            </div>
+            <div class="col-auto">
+              <span class="text-muted small"><i class="bi bi-currency-rupee me-1"></i>{{ job.salary_range }}</span>
+            </div>
+            {% if job.deadline %}
+            <div class="col-auto">
+              <span class="text-muted small"><i class="bi bi-calendar-event me-1"></i>Deadline: {{ job.deadline.strftime('%d %b %Y') }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <h5 class="fw-bold mb-2">About the Role</h5>
+          <p class="text-muted">{{ job.description }}</p>
+
+          {% if job.requirements %}
+          <h5 class="fw-bold mb-2 mt-4">Requirements</h5>
+          <pre class="requirements-text text-muted">{{ job.requirements }}</pre>
+          {% endif %}
+
+          <h5 class="fw-bold mb-2 mt-4">Skills Required</h5>
+          <div class="mb-2">
+            {% for skill in job.skills_list() %}
+              <span class="skill-tag skill-tag-lg">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Apply Sidebar -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
+        <div class="card-body p-4 text-center">
+          {% if session.get('role') == 'candidate' %}
+            {% if already_applied %}
+              <div class="mb-3">
+                <i class="bi bi-check-circle-fill text-success fs-2"></i>
+                <h6 class="fw-bold mt-2 text-success">Already Applied</h6>
+                <p class="text-muted small">You submitted your application for this role.</p>
+              </div>
+              <a href="{{ url_for('candidate.my_applications') }}" class="btn btn-outline-primary w-100">
+                View Application
+              </a>
+            {% else %}
+              <i class="bi bi-send-fill text-primary fs-2 mb-2 d-block"></i>
+              <h6 class="fw-bold mb-3">Apply for this Job</h6>
+              <a href="{{ url_for('candidate.apply_job', job_id=job.id) }}" class="btn btn-primary w-100 btn-lg fw-semibold">
+                Apply Now
+              </a>
+            {% endif %}
+
+          {% elif session.get('role') == 'recruiter' %}
+            <p class="text-muted small">You are viewing this as a recruiter.</p>
+            <a href="{{ url_for('recruiter.my_jobs') }}" class="btn btn-outline-primary w-100">My Jobs</a>
+
+          {% else %}
+            <i class="bi bi-lock-fill text-muted fs-2 mb-2 d-block opacity-50"></i>
+            <h6 class="fw-bold mb-1">Login to Apply</h6>
+            <p class="text-muted small mb-3">Create a free account to apply for this job.</p>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary w-100 mb-2">Login</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary w-100">Register Free</a>
+          {% endif %}
+        </div>
+
+        <div class="card-footer bg-light-custom border-0 p-3">
+          <div class="d-flex justify-content-between small text-muted">
+            <span><i class="bi bi-people me-1"></i>{{ job.application_count() }} applicants</span>
+            <span><i class="bi bi-clock me-1"></i>{{ job.created_at.strftime('%d %b') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="{{ url_for('main.jobs') }}" class="btn btn-outline-secondary mt-3">
+    <i class="bi bi-arrow-left me-2"></i>Back to Jobs
+  </a>
+</div>
+{% endblock %}

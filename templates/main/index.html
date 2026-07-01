@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- ── Hero ─────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <span class="badge bg-accent-light text-accent mb-3 px-3 py-2 rounded-pill fs-6">
+          <i class="bi bi-lightning-charge-fill me-1"></i>AI-Powered Hiring
+        </span>
+        <h1 class="display-4 fw-extrabold lh-sm mb-4">
+          Find Your <span class="text-gradient">Dream Job</span><br>or Your Next<br>Star Hire
+        </h1>
+        <p class="lead text-muted mb-4">
+          SmartHire connects talented candidates with top companies. Upload your resume, get an instant match score, and apply in seconds.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{{ url_for('main.jobs') }}" class="btn btn-primary btn-lg px-4 fw-semibold">
+            <i class="bi bi-search me-2"></i>Browse Jobs
+          </a>
+          {% if not session.get('user_id') %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-lg px-4 fw-semibold">
+            Get Started Free
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Stats row -->
+        <div class="row g-3 mt-4">
+          <div class="col-auto">
+            <div class="stat-pill">
+              <span class="stat-number">{{ total_jobs }}+</span>
+              <span class="stat-label">Open Jobs</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="stat-pill">
+              <span class="stat-number">{{ total_companies }}+</span>
+              <span class="stat-label">Companies</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="stat-pill">
+              <span class="stat-number">100%</span>
+              <span class="stat-label">Free to Use</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center d-none d-lg-block">
+        <div class="hero-illustration">
+          <div class="floating-card card-1 shadow-lg">
+            <i class="bi bi-check-circle-fill text-success me-2"></i>
+            <span class="small fw-semibold">Shortlisted!</span>
+          </div>
+          <div class="floating-card card-2 shadow-lg">
+            <i class="bi bi-graph-up-arrow text-primary me-2"></i>
+            <span class="small fw-semibold">85% Match Score</span>
+          </div>
+          <div class="hero-icon-wrap">
+            <i class="bi bi-briefcase-fill hero-icon"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ─────────────────────────────────────────────── -->
+<section class="py-5 bg-light-custom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">How SmartHire Works</h2>
+      <p class="text-muted">Simple steps to land your next opportunity</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-4">
+        <div class="step-card text-center h-100">
+          <div class="step-icon-wrap mb-3">
+            <i class="bi bi-person-plus-fill step-icon"></i>
+          </div>
+          <h5 class="fw-bold">Create Account</h5>
+          <p class="text-muted small">Register as a candidate or recruiter in under a minute.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card text-center h-100">
+          <div class="step-icon-wrap mb-3">
+            <i class="bi bi-file-earmark-arrow-up-fill step-icon"></i>
+          </div>
+          <h5 class="fw-bold">Upload Resume</h5>
+          <p class="text-muted small">Upload your PDF resume. We'll automatically extract your skills and info.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card text-center h-100">
+          <div class="step-icon-wrap mb-3">
+            <i class="bi bi-send-fill step-icon"></i>
+          </div>
+          <h5 class="fw-bold">Apply & Track</h5>
+          <p class="text-muted small">Apply to jobs with a match score and track every application in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Featured Jobs ─────────────────────────────────────────────── -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Latest Openings</h2>
+        <p class="text-muted mb-0">Freshly posted jobs from top companies</p>
+      </div>
+      <a href="{{ url_for('main.jobs') }}" class="btn btn-outline-primary fw-semibold">
+        View All <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    {% if featured_jobs %}
+    <div class="row g-4">
+      {% for job in featured_jobs %}
+      <div class="col-md-6 col-xl-4">
+        <div class="job-card h-100">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h6 class="fw-bold mb-1">{{ job.title }}</h6>
+              <p class="text-muted small mb-0">
+                <i class="bi bi-building me-1"></i>{{ job.company }}
+              </p>
+            </div>
+            <span class="badge job-type-badge">{{ job.job_type }}</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-3 small">
+            <span class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+            <span class="text-muted"><i class="bi bi-currency-rupee me-1"></i>{{ job.salary_range }}</span>
+          </div>
+          <div class="mb-3">
+            {% for skill in job.skills_list()[:3] %}
+              <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+            {% if job.skills_list()|length > 3 %}
+              <span class="skill-tag text-muted">+{{ job.skills_list()|length - 3 }} more</span>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
+            View & Apply
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-briefcase fs-1 d-block mb-3 opacity-25"></i>
+      <p>No jobs posted yet. Check back soon!</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────────────────────────────────── -->
+{% if not session.get('user_id') %}
+<section class="cta-section py-5">
+  <div class="container text-center">
+    <h2 class="fw-bold text-white mb-3">Ready to Start Your Journey?</h2>
+    <p class="text-light opacity-75 mb-4 fs-5">Join thousands of candidates and recruiters on SmartHire.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg fw-bold px-5">
+        Sign Up Free
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-5">
+        Log In
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

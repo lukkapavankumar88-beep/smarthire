@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Apply – {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-secondary me-3">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+      <h2 class="fw-bold mb-0">Apply for {{ job.title }}</h2>
+      <p class="text-muted mb-0 small">{{ job.company }} · {{ job.location }}</p>
+    </div>
+  </div>
+
+  <!-- Match Score Preview -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Your Profile Match</h6>
+        <span class="badge bg-{{ colour }} fs-6">{{ quick_match.score|int }}% – {{ label }}</span>
+      </div>
+
+      <div class="progress mb-3" style="height: 10px;">
+        <div class="progress-bar bg-{{ colour }}" style="width: {{ quick_match.score }}%"></div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <p class="small fw-semibold text-success mb-1"><i class="bi bi-check-circle-fill me-1"></i>Matching Skills</p>
+          {% if quick_match.matching_skills %}
+            {% for s in quick_match.matching_skills %}
+              <span class="skill-tag skill-success">{{ s }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="text-muted small">None detected</span>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <p class="small fw-semibold text-danger mb-1"><i class="bi bi-x-circle-fill me-1"></i>Missing Skills</p>
+          {% if quick_match.missing_skills %}
+            {% for s in quick_match.missing_skills %}
+              <span class="skill-tag skill-danger">{{ s }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="text-muted small">None – perfect match!</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Form -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <h6 class="fw-bold mb-4"><i class="bi bi-send me-2 text-primary"></i>Submit Application</h6>
+      <form method="POST" action="{{ url_for('candidate.apply_job', job_id=job.id) }}">
+
+        <!-- Resume selection -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Select Resume</label>
+          {% if resumes %}
+          <div class="row g-2">
+            {% for resume in resumes %}
+            <div class="col-12">
+              <label class="resume-select-card {% if resume.is_primary %}selected{% endif %}">
+                <input type="radio" name="resume_id" value="{{ resume.id }}"
+                       {% if resume.is_primary %}checked{% endif %} class="d-none">
+                <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>
+                <span class="fw-semibold small">{{ resume.original_name }}</span>
+                {% if resume.is_primary %}
+                  <span class="badge bg-primary ms-2 small">Primary</span>
+                {% endif %}
+                <span class="text-muted small ms-auto">{{ resume.uploaded_at.strftime('%d %b %Y') }}</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            You haven't uploaded a resume yet.
+            <a href="{{ url_for('candidate.upload_resume') }}" class="alert-link">Upload one now</a> for a better match score.
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Cover letter -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Cover Letter <span class="text-muted fw-normal">(optional)</span></label>
+          <textarea name="cover_letter" class="form-control" rows="5"
+                    placeholder="Tell the recruiter why you're a great fit for this role…"></textarea>
+        </div>
+
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-primary btn-lg fw-bold px-5">
+            <i class="bi bi-send-fill me-2"></i>Submit Application
+          </button>
+          <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Highlight selected resume card
+  document.querySelectorAll('.resume-select-card input').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.resume-select-card').forEach(c => c.classList.remove('selected'));
+      radio.closest('.resume-select-card').classList.add('selected');
+    });
+  });
+</script>
+{% endblock %}
